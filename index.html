@@ -2,104 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Online PDF Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raasi PDF Editor</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f2f5fa;color:#222}
+body{margin:0;background:#f2f5fa;font-family:Arial,sans-serif;color:#222}
 header{background:#174ea6;color:white;text-align:center;padding:25px 10px}
-header h1{margin:0}
-.container{max-width:1100px;margin:25px auto;padding:15px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.tool{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #ddd;text-align:center}
-.tool h3{color:#174ea6}
-input{width:100%;margin:12px 0}
-button{background:#174ea6;color:white;border:0;padding:11px 18px;border-radius:6px;cursor:pointer}
+header h1{margin:0;font-size:27px}
+header p{margin-bottom:0}
+.container{max-width:1100px;margin:auto;padding:15px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:17px}
+.tool{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px #ddd;min-width:0}
+.tool h3{color:#174ea6;margin-top:0}
+input[type=file]{width:100%;margin:12px 0}
+input[type=text]{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin:8px 0}
+button{background:#174ea6;color:white;border:0;padding:11px 15px;border-radius:6px;cursor:pointer;margin:4px}
 button:disabled{opacity:.5}
-#status{text-align:center;margin:20px;font-weight:bold}
-#preview{margin-top:20px}
-.preview-page{background:white;padding:10px;margin:12px auto;max-width:500px;box-shadow:0 2px 8px #ccc}
-.preview-page img{width:100%;height:auto;display:block}
-footer{text-align:center;padding:20px;color:#666}
+.remove{background:#d93025;padding:7px 10px}
+.clear{background:#666}
+.preview{margin-top:12px}
+.file-row{background:#f4f6fa;padding:9px;margin:8px 0;border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.file-name{flex:1;min-width:80px;overflow-wrap:anywhere;font-size:13px}
+.thumb{width:100%;max-width:180px;max-height:220px;object-fit:contain;display:block;margin:8px auto;border:1px solid #ddd;border-radius:5px;background:white}
+.pdf-page{width:100%;max-width:260px;display:block;margin:8px auto;border:1px solid #ddd}
+#status{text-align:center;font-weight:bold;margin:20px;color:#174ea6}
+footer{text-align:center;padding:20px;color:#777}
 </style>
 </head>
 
 <body>
+
 <header>
-<h1>Free Online PDF Editor</h1>
-<p>All PDF Tools in One Place</p>
+<h1>RAASI PDF EDITOR</h1>
+<p>Free Online PDF Tools</p>
 </header>
 
 <div class="container">
 <div class="tools">
 
 <div class="tool">
-<h3>PDF Preview</h3>
-<input type="file" id="previewFile" accept=".pdf,application/pdf">
-<button onclick="previewPDF()">Preview PDF</button>
+<h3>JPG to PDF</h3>
+<input type="file" id="jpgInput" accept="image/jpeg,image/png" multiple>
+<div id="jpgPreview" class="preview"></div>
+<button onclick="imagesToPDF()">Convert to PDF</button>
 </div>
 
 <div class="tool">
 <h3>PDF to JPG</h3>
-<input type="file" id="jpgFile" accept=".pdf,application/pdf">
+<input type="file" id="jpgPdfInput" accept=".pdf,application/pdf">
+<div id="jpgPdfPreview" class="preview"></div>
 <button onclick="pdfToJPG()">Convert to JPG</button>
 </div>
 
 <div class="tool">
+<h3>PDF Preview</h3>
+<input type="file" id="previewInput" accept=".pdf,application/pdf">
+<div id="previewPreview" class="preview"></div>
+<button onclick="previewPDF()">View PDF</button>
+</div>
+
+<div class="tool">
 <h3>Merge PDF</h3>
-<input type="file" id="mergeFiles" multiple accept=".pdf">
+<input type="file" id="mergeInput" accept=".pdf,application/pdf" multiple>
+<div id="mergePreview" class="preview"></div>
 <button onclick="mergePDF()">Merge PDF</button>
 </div>
 
 <div class="tool">
 <h3>Rotate PDF</h3>
-<input type="file" id="rotateFile" accept=".pdf">
+<input type="file" id="rotateInput" accept=".pdf,application/pdf">
+<div id="rotatePreview" class="preview"></div>
 <button onclick="rotatePDF()">Rotate PDF</button>
 </div>
 
 <div class="tool">
 <h3>PDF Information</h3>
-<input type="file" id="infoFile" accept=".pdf">
+<input type="file" id="infoInput" accept=".pdf,application/pdf">
+<div id="infoPreview" class="preview"></div>
 <button onclick="pdfInfo()">Get Information</button>
 </div>
 
 <div class="tool">
-<h3>Images to PDF</h3>
-<input type="file" id="imageFiles" multiple accept="image/jpeg,image/png">
-<button onclick="imagesToPDF()">Convert to PDF</button>
-</div>
-
-<div class="tool">
 <h3>Extract PDF Pages</h3>
-<input type="file" id="extractFile" accept=".pdf">
-<input type="text" id="pageNumbers" placeholder="Example: 1,2,3">
+<input type="file" id="extractInput" accept=".pdf,application/pdf">
+<div id="extractPreview" class="preview"></div>
+<input type="text" id="pageNumbers" placeholder="Page numbers: 1,2,3">
 <button onclick="extractPages()">Extract Pages</button>
 </div>
 
 </div>
 
-<p id="status"></p>
-<div id="preview"></div>
+<p id="status">Select a file to get started.</p>
 </div>
 
-<footer>Free Online PDF Tools</footer>
+<footer>RAASI PDF EDITOR | Free PDF Tools</footer>
 
 <script>
 const {PDFDocument,degrees}=PDFLib;
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
+pdfjsLib.GlobalWorkerOptions.workerSrc=
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-function status(message){
+const keys=[
+"jpg","jpgPdf","preview","merge","rotate","info","extract"
+];
+
+const files={};
+
+keys.forEach(key=>files[key]=[]);
+
+function setStatus(message){
  document.getElementById("status").innerText=message;
 }
 
-function downloadFile(blob,name){
+function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
  a.href=url;
@@ -107,162 +127,124 @@ function downloadFile(blob,name){
  document.body.appendChild(a);
  a.click();
  a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 
 function downloadPDF(bytes,name){
- downloadFile(new Blob([bytes],{type:"application/pdf"}),name);
+ downloadBlob(new Blob([bytes],{type:"application/pdf"}),name);
 }
 
-// PDF PREVIEW
-async function previewPDF(){
- try{
-  const file=document.getElementById("previewFile").files[0];
-  if(!file){alert("Select a PDF file");return;}
+function setInputFiles(key){
+ const input=document.getElementById(key+"Input");
+ const dt=new DataTransfer();
+ files[key].forEach(file=>dt.items.add(file));
+ input.files=dt.files;
+}
 
-  status("Loading PDF preview...");
-  const data=await file.arrayBuffer();
-  const pdf=await pdfjsLib.getDocument({data}).promise;
-  const area=document.getElementById("preview");
-  area.innerHTML="";
+function clearFile(key){
+ files[key]=[];
+ setInputFiles(key);
+ renderFiles(key);
+}
 
-  for(let i=1;i<=pdf.numPages;i++){
-   const page=await pdf.getPage(i);
-   const viewport=page.getViewport({scale:1.2});
-   const canvas=document.createElement("canvas");
-   const context=canvas.getContext("2d");
+function removeFile(key,index){
+ files[key].splice(index,1);
+ setInputFiles(key);
+ renderFiles(key);
+}
 
-   canvas.width=viewport.width;
-   canvas.height=viewport.height;
+async function renderFiles(key){
+ const area=document.getElementById(key+"Preview");
+ area.innerHTML="";
 
-   await page.render({
-    canvasContext:context,
-    viewport:viewport
-   }).promise;
+ if(!files[key].length)return;
 
-   const card=document.createElement("div");
-   card.className="preview-page";
+ const clear=document.createElement("button");
+ clear.className="clear";
+ clear.textContent="Clear All";
+ clear.onclick=()=>clearFile(key);
+ area.appendChild(clear);
 
-   const heading=document.createElement("h4");
-   heading.innerText="Page "+i;
+ for(let i=0;i<files[key].length;i++){
+  const file=files[key][i];
+  const row=document.createElement("div");
+  row.className="file-row";
 
+  const name=document.createElement("span");
+  name.className="file-name";
+  name.textContent=file.name;
+  row.appendChild(name);
+
+  const del=document.createElement("button");
+  del.className="remove";
+  del.textContent="Delete";
+  del.onclick=()=>removeFile(key,i);
+  row.appendChild(del);
+  area.appendChild(row);
+
+  if(file.type.startsWith("image/")){
    const img=document.createElement("img");
-   img.src=canvas.toDataURL("image/jpeg",0.85);
+   img.className="thumb";
+   img.src=URL.createObjectURL(file);
+   img.onload=()=>URL.revokeObjectURL(img.src);
+   area.appendChild(img);
+  }else if(file.type==="application/pdf" || file.name.toLowerCase().endsWith(".pdf")){
+   const label=document.createElement("div");
+   label.textContent="PDF selected: "+file.name;
+   label.style.textAlign="center";
+   area.appendChild(label);
 
-   card.appendChild(heading);
-   card.appendChild(img);
-   area.appendChild(card);
+   try{
+    const data=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data}).promise;
+    const page=await pdf.getPage(1);
+    const viewport=page.getViewport({scale:.65});
+    const canvas=document.createElement("canvas");
+    canvas.className="pdf-page";
+    canvas.width=viewport.width;
+    canvas.height=viewport.height;
+    await page.render({
+     canvasContext:canvas.getContext("2d"),
+     viewport
+    }).promise;
+    area.appendChild(canvas);
+    const count=document.createElement("p");
+    count.textContent="Total pages: "+pdf.numPages;
+    count.style.textAlign="center";
+    area.appendChild(count);
+   }catch(e){
+    const error=document.createElement("p");
+    error.textContent="PDF preview unavailable.";
+    area.appendChild(error);
+   }
   }
-
-  status("PDF preview ready!");
- }catch(e){
-  status("Preview error: "+e.message);
  }
 }
 
-// PDF TO JPG
-async function pdfToJPG(){
- try{
-  const file=document.getElementById("jpgFile").files[0];
-  if(!file){alert("Select a PDF file");return;}
-
-  status("Converting PDF pages to JPG...");
-  const data=await file.arrayBuffer();
-  const pdf=await pdfjsLib.getDocument({data}).promise;
-  const zip=new JSZip();
-
-  for(let i=1;i<=pdf.numPages;i++){
-   const page=await pdf.getPage(i);
-   const viewport=page.getViewport({scale:1.8});
-   const canvas=document.createElement("canvas");
-   const context=canvas.getContext("2d");
-
-   canvas.width=viewport.width;
-   canvas.height=viewport.height;
-
-   await page.render({
-    canvasContext:context,
-    viewport:viewport
-   }).promise;
-
-   const blob=await new Promise(resolve=>
-    canvas.toBlob(resolve,"image/jpeg",0.92)
-   );
-
-   if(!blob) throw new Error("JPG creation failed");
-   zip.file("page-"+i+".jpg",blob);
+keys.forEach(key=>{
+ document.getElementById(key+"Input").addEventListener("change",e=>{
+  const selected=Array.from(e.target.files);
+  if(key==="jpg"||key==="merge"){
+   files[key]=files[key].concat(selected);
+  }else{
+   files[key]=selected.slice(0,1);
   }
+  renderFiles(key);
+ });
+});
 
-  const result=await zip.generateAsync({type:"blob"});
-  downloadFile(result,"PDF-to-JPG.zip");
-  status("All pages converted! JPG ZIP downloaded.");
- }catch(e){
-  status("Conversion error: "+e.message);
- }
-}
-
-// MERGE PDF
-async function mergePDF(){
- try{
-  const files=document.getElementById("mergeFiles").files;
-  if(files.length<2){alert("Select at least 2 PDFs");return;}
-
-  const merged=await PDFDocument.create();
-
-  for(const file of files){
-   const pdf=await PDFDocument.load(await file.arrayBuffer());
-   const pages=await merged.copyPages(pdf,pdf.getPageIndices());
-   pages.forEach(p=>merged.addPage(p));
-  }
-
-  downloadPDF(await merged.save(),"merged.pdf");
-  status("PDF merged successfully!");
- }catch(e){status("Merge error: "+e.message);}
-}
-
-// ROTATE PDF
-async function rotatePDF(){
- try{
-  const file=document.getElementById("rotateFile").files[0];
-  if(!file){alert("Select a PDF");return;}
-
-  const pdf=await PDFDocument.load(await file.arrayBuffer());
-  pdf.getPages().forEach(p=>
-   p.setRotation(degrees((p.getRotation().angle+90)%360))
-  );
-
-  downloadPDF(await pdf.save(),"rotated.pdf");
-  status("PDF rotated successfully!");
- }catch(e){status("Rotate error: "+e.message);}
-}
-
-// PDF INFORMATION
-async function pdfInfo(){
- try{
-  const file=document.getElementById("infoFile").files[0];
-  if(!file){alert("Select a PDF");return;}
-
-  const pdf=await PDFDocument.load(await file.arrayBuffer());
-  alert("Pages: "+pdf.getPageCount()+
-  "\nTitle: "+(pdf.getTitle()||"Not available")+
-  "\nAuthor: "+(pdf.getAuthor()||"Not available"));
- }catch(e){status("Information error: "+e.message);}
-}
-
-// IMAGES TO PDF
+// JPG TO PDF
 async function imagesToPDF(){
  try{
-  const files=document.getElementById("imageFiles").files;
-  if(!files.length){alert("Select images");return;}
-
+  if(!files.jpg.length){alert("Select images first");return;}
+  setStatus("Creating PDF...");
   const pdf=await PDFDocument.create();
 
-  for(const file of files){
+  for(const file of files.jpg){
    const bytes=await file.arrayBuffer();
    let image;
-
-   if(file.type==="image/png") image=await pdf.embedPng(bytes);
-   else if(file.type==="image/jpeg") image=await pdf.embedJpg(bytes);
+   if(file.type==="image/jpeg")image=await pdf.embedJpg(bytes);
+   else if(file.type==="image/png")image=await pdf.embedPng(bytes);
    else continue;
 
    const page=pdf.addPage([image.width,image.height]);
@@ -271,30 +253,140 @@ async function imagesToPDF(){
    });
   }
 
-  if(pdf.getPageCount()===0) throw new Error("No supported images");
+  if(!pdf.getPageCount())throw new Error("No supported images");
   downloadPDF(await pdf.save(),"images.pdf");
-  status("Images converted to PDF!");
- }catch(e){status("Image conversion error: "+e.message);}
+  setStatus("JPG to PDF completed!");
+ }catch(e){setStatus("Error: "+e.message);}
 }
 
-// EXTRACT PDF PAGES
-async function extractPages(){
+// PDF TO JPG - SEPARATE IMAGE DOWNLOADS
+async function pdfToJPG(){
  try{
-  const file=document.getElementById("extractFile").files[0];
-  const numbers=document.getElementById("pageNumbers").value;
+  if(!files.jpgPdf.length){alert("Select a PDF");return;}
+  setStatus("Converting PDF to JPG...");
+  const data=await files.jpgPdf[0].arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data}).promise;
 
-  if(!file||!numbers.trim()){
-   alert("Select PDF and enter page numbers");return;
+  for(let i=1;i<=pdf.numPages;i++){
+   setStatus("Converting page "+i+" of "+pdf.numPages);
+   const page=await pdf.getPage(i);
+   const viewport=page.getViewport({scale:2});
+   const canvas=document.createElement("canvas");
+   canvas.width=viewport.width;
+   canvas.height=viewport.height;
+
+   await page.render({
+    canvasContext:canvas.getContext("2d"),
+    viewport
+   }).promise;
+
+   const blob=await new Promise(resolve=>
+    canvas.toBlob(resolve,"image/jpeg",.95)
+   );
+   if(!blob)throw new Error("Image conversion failed");
+
+   downloadBlob(blob,"page-"+i+".jpg");
+   await new Promise(resolve=>setTimeout(resolve,700));
+  }
+  setStatus("All pages converted to separate JPG images!");
+ }catch(e){setStatus("Error: "+e.message);}
+}
+
+// PDF PREVIEW
+async function previewPDF(){
+ try{
+  if(!files.preview.length){alert("Select a PDF");return;}
+  setStatus("Opening PDF preview...");
+  const area=document.getElementById("previewPreview");
+  const data=await files.preview[0].arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data}).promise;
+
+  const old=area.querySelector(".all-pages");
+  if(old)old.remove();
+
+  const pages=document.createElement("div");
+  pages.className="all-pages";
+
+  for(let i=1;i<=pdf.numPages;i++){
+   const page=await pdf.getPage(i);
+   const viewport=page.getViewport({scale:1});
+   const canvas=document.createElement("canvas");
+   canvas.className="pdf-page";
+   canvas.width=viewport.width;
+   canvas.height=viewport.height;
+   await page.render({
+    canvasContext:canvas.getContext("2d"),
+    viewport
+   }).promise;
+   pages.appendChild(canvas);
+  }
+  area.appendChild(pages);
+  setStatus("PDF preview ready!");
+ }catch(e){setStatus("Preview error: "+e.message);}
+}
+
+// MERGE PDF
+async function mergePDF(){
+ try{
+  if(files.merge.length<2){alert("Select at least 2 PDFs");return;}
+  setStatus("Merging PDFs...");
+  const output=await PDFDocument.create();
+
+  for(const file of files.merge){
+   const pdf=await PDFDocument.load(await file.arrayBuffer());
+   const pages=await output.copyPages(pdf,pdf.getPageIndices());
+   pages.forEach(p=>output.addPage(p));
   }
 
-  const source=await PDFDocument.load(await file.arrayBuffer());
+  downloadPDF(await output.save(),"merged.pdf");
+  setStatus("PDFs merged successfully!");
+ }catch(e){setStatus("Merge error: "+e.message);}
+}
+
+// ROTATE PDF
+async function rotatePDF(){
+ try{
+  if(!files.rotate.length){alert("Select a PDF");return;}
+  setStatus("Rotating PDF...");
+  const pdf=await PDFDocument.load(await files.rotate[0].arrayBuffer());
+
+  pdf.getPages().forEach(p=>
+   p.setRotation(degrees((p.getRotation().angle+90)%360))
+  );
+
+  downloadPDF(await pdf.save(),"rotated.pdf");
+  setStatus("PDF rotated successfully!");
+ }catch(e){setStatus("Rotate error: "+e.message);}
+}
+
+// PDF INFORMATION
+async function pdfInfo(){
+ try{
+  if(!files.info.length){alert("Select a PDF");return;}
+  const pdf=await PDFDocument.load(await files.info[0].arrayBuffer());
+  alert(
+   "Pages: "+pdf.getPageCount()+
+   "\nTitle: "+(pdf.getTitle()||"Not available")+
+   "\nAuthor: "+(pdf.getAuthor()||"Not available")
+  );
+  setStatus("PDF information loaded.");
+ }catch(e){setStatus("Information error: "+e.message);}
+}
+
+// EXTRACT PAGES
+async function extractPages(){
+ try{
+  if(!files.extract.length){alert("Select a PDF");return;}
+  const numbers=document.getElementById("pageNumbers").value;
+  if(!numbers.trim()){alert("Enter page numbers");return;}
+
+  const source=await PDFDocument.load(await files.extract[0].arrayBuffer());
   const output=await PDFDocument.create();
 
   const indexes=numbers.split(",").map(n=>{
    const page=parseInt(n.trim(),10);
-   if(!Number.isInteger(page)||page<1||page>source.getPageCount()){
+   if(!Number.isInteger(page)||page<1||page>source.getPageCount())
     throw new Error("Invalid page number: "+n);
-   }
    return page-1;
   });
 
@@ -302,8 +394,8 @@ async function extractPages(){
   pages.forEach(p=>output.addPage(p));
 
   downloadPDF(await output.save(),"extracted.pdf");
-  status("Pages extracted successfully!");
- }catch(e){status("Extract error: "+e.message);}
+  setStatus("Pages extracted successfully!");
+ }catch(e){setStatus("Extract error: "+e.message);}
 }
 </script>
 </body>
